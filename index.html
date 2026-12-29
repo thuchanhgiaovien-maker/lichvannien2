@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lịch Vạn Niên</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #f3efe6; color: #1f2421; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 15px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 12px; }
+  .topbar { background: #8b1e1e; color: #fff8eb; padding: 14px 16px; border-radius: 10px; overflow: hidden; }
+  .topbar h1 { margin: 0; font-size: 20px; float: left; line-height: 34px; }
+  .controls { float: right; }
+  .btn, .sel { height: 34px; border: 1px solid rgba(255,248,235,0.35); background: rgba(255,255,255,0.14); color: #fff8eb; border-radius: 6px; padding: 0 10px; font-size: 14px; cursor: pointer; vertical-align: middle; }
+  .sel option { color: #1f2421; background: #fff; }
+  .btn-light { background: #fff8eb; color: #8b1e1e; font-weight: 700; border: none; }
+  .grid-main { margin-top: 12px; overflow: hidden; }
+  .col-cal { width: 65%; float: left; padding-right: 8px; }
+  .col-detail { width: 35%; float: left; padding-left: 8px; }
+  @media (max-width: 760px) {
+    .col-cal, .col-detail { width: 100%; float: none; padding: 0; }
+    .col-detail { margin-top: 12px; }
+    .topbar h1, .controls { float: none; }
+    .controls { margin-top: 8px; }
+  }
+  .card { background: #ffffff; border: 1px solid #dfd7c8; border-radius: 10px; padding: 12px; }
+  .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .cal-table th { padding: 8px 2px; font-size: 13px; color: #6b5e4c; border-bottom: 1px solid #e7dfd1; text-align: center; }
+  .cal-table th.sun { color: #b91c1c; }
+  .cal-table td { height: 64px; border: 1px solid #efe9dd; vertical-align: top; padding: 4px 5px; cursor: pointer; background: #fff; }
+  .cal-table td.muted { background: #faf8f4; color: #aaa295; }
+  .cal-table td.selected { background: #fff3d6; outline: 2px solid #b45309; }
+  .cal-table td.today .solar { background: #8b1e1e; color: #fff; border-radius: 99px; padding: 1px 6px; display: inline-block; }
+  .solar { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .sun-text { color: #b91c1c; }
+  .lunar { font-size: 11px; color: #57534e; margin-top: 3px; white-space: nowrap; overflow: hidden; }
+  .badge-hd { display: inline-block; margin-top: 3px; font-size: 10px; padding: 1px 4px; border-radius: 4px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .hero-date { text-align: center; border-bottom: 1px solid #eee7da; padding-bottom: 10px; }
+  .hero-num { font-size: 46px; font-weight: 700; color: #8b1e1e; line-height: 1.05; }
+  .hero-sub { font-size: 14px; color: #57534e; margin-top: 4px; }
+  .info-row { padding: 7px 0; border-bottom: 1px dashed #ebe4d8; font-size: 14px; }
+  .info-label { color: #6b5e4c; display: inline-block; width: 104px; }
+  .info-val { font-weight: 600; color: #1f2421; }
+  .hours-title { font-size: 13px; font-weight: 700; color: #8b1e1e; margin: 10px 0 6px; }
+  .hours-box { font-size: 12px; line-height: 1.55; color: #333; background: #faf7f2; padding: 8px; border-radius: 6px; }
+  .jump-bar { margin-top: 10px; font-size: 13px; color: #57534e; }
+  .jump-bar input { height: 30px; border: 1px solid #cfc5b4; border-radius: 6px; padding: 0 8px; font-size: 13px; }
+  .btn-dark { height: 30px; border: none; border-radius: 6px; background: #8b1e1e; color: #fff; padding: 0 12px; font-size: 13px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1 id="titleMonth">Lịch Vạn Niên</h1>
+    <div class="controls">
+      <button class="btn" id="btnPrev" type="button">&lt;</button>
+      <select class="sel" id="selMonth"></select>
+      <select class="sel" id="selYear"></select>
+      <button class="btn" id="btnNext" type="button">&gt;</button>
+      <button class="btn btn-light" id="btnToday" type="button">Hôm nay</button>
+    </div>
+  </div>
+  <div class="grid-main">
+    <div class="col-cal">
+      <div class="card">
+        <table class="cal-table" id="calTable">
+          <thead><tr><th class="sun">CN</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th></tr></thead>
+          <tbody id="calBody"></tbody>
+        </table>
+        <div class="jump-bar">
+          Tra cứu nhanh:
+          <input type="date" id="inpDate">
+          <button class="btn-dark" id="btnJump" type="button">Xem ngày</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-detail">
+      <div class="card" id="detailCard">
+        <div class="hero-date">
+          <div class="hero-num" id="dSolarNum">--</div>
+          <div class="hero-sub" id="dSolarText">---</div>
+        </div>
+        <div class="info-row"><span class="info-label">Âm lịch:</span><span class="info-val" id="dLunar">---</span></div>
+        <div class="info-row"><span class="info-label">Can Chi ngày:</span><span class="info-val" id="dCanDay">---</span></div>
+        <div class="info-row"><span class="info-label">Can Chi tháng:</span><span class="info-val" id="dCanMonth">---</span></div>
+        <div class="info-row"><span class="info-label">Can Chi năm:</span><span class="info-val" id="dCanYear">---</span></div>
+        <div class="info-row"><span class="info-label">Tiết khí:</span><span class="info-val" id="dTietKhi">---</span></div>
+        <div class="info-row"><span class="info-label">Tính chất:</span><span class="info-val" id="dHoangDao">---</span></div>
+        <div class="hours-title">Giờ Hoàng Đạo</div>
+        <div class="hours-box" id="dHours">---</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  var PI = Math.PI;
+  var CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+  var CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+  var GIO_LABELS = ["Tý (23-1h)", "Sửu (1-3h)", "Dần (3-5h)", "Mão (5-7h)", "Thìn (7-9h)", "Tỵ (9-11h)", "Ngọ (11-13h)", "Mùi (13-15h)", "Thân (15-17h)", "Dậu (17-19h)", "Tuất (19-21h)", "Hợi (21-23h)"];
+  var TIET_KHI = ["Xuân phân", "Thanh minh", "Cốc vũ", "Lập hạ", "Tiểu mãn", "Mang chủng", "Hạ chí", "Tiểu thử", "Đại thử", "Lập thu", "Xử thử", "Bạch lộ", "Thu phân", "Hàn lộ", "Sương giáng", "Lập đông", "Tiểu tuyết", "Đại tuyết", "Đông chí", "Tiểu hàn", "Đại hàn", "Lập xuân", "Vũ thủy", "Kinh trập"];
+  var THU = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  var HOANG_DAO_MAP = {
+    0: [0, 1, 4, 5, 7, 10], 6: [0, 1, 4, 5, 7, 10],
+    1: [2, 3, 6, 7, 9, 0],  7: [2, 3, 6, 7, 9, 0],
+    2: [4, 5, 8, 9, 11, 2], 8: [4, 5, 8, 9, 11, 2],
+    3: [6, 7, 10, 11, 1, 4], 9: [6, 7, 10, 11, 1, 4],
+    4: [8, 9, 0, 1, 3, 6],  10: [8, 9, 0, 1, 3, 6],
+    5: [10, 11, 2, 3, 5, 8], 11: [10, 11, 2, 3, 5, 8]
+  };
+
+  function INT(d) { return Math.floor(d); }
+  function jdFromDate(dd, mm, yy) {
+    var a = INT((14 - mm) / 12);
+    var y = yy + 4800 - a;
+    var m = mm + 12 * a - 3;
+    var jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+    if (jd < 2299161) jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083;
+    return jd;
+  }
+  function getNewMoonDay(k, timeZone) {
+    var T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = PI / 180;
+    var Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+    Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    var M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+    var Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+    var F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    var C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M) - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(2 * dr * Mpr) - 0.0004 * Math.sin(3 * dr * Mpr) + 0.0104 * Math.sin(2 * dr * F) - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr)) + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (Mpr + 2 * M));
+    var deltat = T < -11 ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 : -0.000278 + 0.000265 * T + 0.000262 * T2;
+    return INT(Jd1 + C1 - deltat + 0.5 + timeZone / 24);
+  }
+  function getSunLongitude(dayNumber, timeZone) {
+    var T = (dayNumber - 2451545.0 - timeZone / 24) / 36525, T2 = T * T, dr = PI / 180;
+    var M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    var L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    var DL = (1.91460 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M) + (0.019993 - 0.000101 * T) * Math.sin(2 * dr * M) + 0.000290 * Math.sin(3 * dr * M);
+    var L = (L0 + DL) * dr;
+    L -= PI * 2 * INT(L / (PI * 2));
+    return INT(L / PI * 6);
+  }
+  function getLunarMonth11(yy, timeZone) {
+    var k = INT((jdFromDate(31, 12, yy) - 2415021) / 29.530588853);
+    var nm = getNewMoonDay(k, timeZone);
+    return getSunLongitude(nm, timeZone) >= 9 ? getNewMoonDay(k - 1, timeZone) : nm;
+  }
+  function getLeapMonthOffset(a11, timeZone) {
+    var k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5), last = 0, i = 1;
+    var arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+    do { last = arc; i++; arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone); } while (arc != last && i < 14);
+    return i - 1;
+  }
+  function convertSolar2Lunar(dd, mm, yy, timeZone) {
+    var dayNumber = jdFromDate(dd, mm, yy);
+    var k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+    var monthStart = getNewMoonDay(k + 1, timeZone);
+    if (monthStart > dayNumber) monthStart = getNewMoonDay(k, timeZone);
+    var a11 = getLunarMonth11(yy, timeZone), b11 = a11, lunarYear;
+    if (a11 >= monthStart) { lunarYear = yy; a11 = getLunarMonth11(yy - 1, timeZone); }
+    else { lunarYear = yy + 1; b11 = getLunarMonth11(yy + 1, timeZone); }
+    var lunarDay = dayNumber - monthStart + 1;
+    var diff = INT((monthStart - a11) / 29), lunarLeap = 0, lunarMonth = diff + 11;
+    if (b11 - a11 > 365) {
+      var leapMonthDiff = getLeapMonthOffset(a11, timeZone);
+      if (diff >= leapMonthDiff) { lunarMonth = diff + 10; if (diff == leapMonthDiff) lunarLeap = 1; }
+    }
+    if (lunarMonth > 12) lunarMonth -= 12;
+    if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+    return [lunar
